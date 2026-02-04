@@ -1,18 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useApp } from '../../context/AppContext';
+import { AsciiHeader } from '../../components/Terminal';
 
-// ASCII Art Header for Settings
-const SettingsHeader = () => (
-  <pre className="text-center text-xs sm:text-sm font-mono select-none animate-flicker leading-tight">
-{`
- ███████╗███████╗████████╗████████╗██╗███╗   ██╗ ██████╗ ███████╗
- ██╔════╝██╔════╝╚══██╔══╝╚══██╔══╝██║████╗  ██║██╔════╝ ██╔════╝
- ███████╗█████╗     ██║      ██║   ██║██╔██╗ ██║██║  ███╗███████╗
- ╚════██║██╔══╝     ██║      ██║   ██║██║╚██╗██║██║   ██║╚════██║
- ███████║███████╗   ██║      ██║   ██║██║ ╚████║╚██████╔╝███████║
- ╚══════╝╚══════╝   ╚═╝      ╚═╝   ╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚══════╝
-`}
-  </pre>
-);
 
 // Toggle Switch Component
 function ToggleSwitch({ enabled, onToggle, label, description }) {
@@ -110,42 +100,26 @@ function SectionHeader({ title, icon }) {
 }
 
 // Main Settings Component
-function Settings({ onBack }) {
-  const [settings, setSettings] = useState(() => {
-    const saved = localStorage.getItem('todo-settings');
-    return saved ? JSON.parse(saved) : {
-      soundEnabled: false,
-      animationsEnabled: true,
-      scanlineEffect: true,
-      autoSave: true,
-      theme: 'terminal',
-      fontSize: 'medium',
-      confirmDelete: true,
-      showCompleted: true,
-    };
-  });
-
-  const [time, setTime] = useState(new Date());
+export function Settings() {
+  const navigate = useNavigate();
+  const { state, updateSettings, clearAll } = useApp();
+  const [settings, setSettings] = useState(state.settings);
   const [saved, setSaved] = useState(false);
 
-  // Update time every second
+  // Sync with context
   useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Save settings to localStorage
-  useEffect(() => {
-    localStorage.setItem('todo-settings', JSON.stringify(settings));
-  }, [settings]);
+    setSettings(state.settings);
+  }, [state.settings]);
 
   const updateSetting = (key, value) => {
-    setSettings((prev) => ({ ...prev, [key]: value }));
+    const newSettings = { ...settings, [key]: value };
+    setSettings(newSettings);
+    updateSettings(newSettings);
     setSaved(false);
   };
 
   const handleSave = () => {
-    localStorage.setItem('todo-settings', JSON.stringify(settings));
+    updateSettings(settings);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -162,223 +136,170 @@ function Settings({ onBack }) {
       showCompleted: true,
     };
     setSettings(defaultSettings);
-    localStorage.setItem('todo-settings', JSON.stringify(defaultSettings));
+    updateSettings(defaultSettings);
   };
 
   const handleClearData = () => {
-    if (window.confirm('> WARNING: This will delete all tasks. Continue? [Y/N]')) {
-      localStorage.removeItem('todos-ascii');
-      window.location.reload();
+    if (window.confirm('> WARNING: This will delete all contacts and tasks. Continue? [Y/N]')) {
+      clearAll();
+      navigate('/');
     }
   };
 
   const handleExportData = () => {
     const data = {
-      tasks: JSON.parse(localStorage.getItem('todos-ascii') || '[]'),
+      contacts: state.contacts,
+      tasks: state.tasks,
       settings: settings,
       exportedAt: new Date().toISOString(),
+      version: '1.0.0',
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `todo-backup-${Date.now()}.json`;
+    a.download = `crm-backup-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  const formatTime = (date) => {
-    return date.toLocaleTimeString('en-US', { hour12: false });
-  };
-
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden">
-      {/* Scanline Effect */}
-      {settings.scanlineEffect && (
-        <div className="fixed inset-0 pointer-events-none z-50 scanlines" />
-      )}
-      
-      {/* CRT Flicker */}
-      <div className="fixed inset-0 pointer-events-none z-40 crt-flicker" />
+    <div className="space-y-6">
+      <AsciiHeader type="settings" subtitle="SYSTEM CONFIGURATION" />
 
-      {/* Grid Background */}
-      <div className="fixed inset-0 opacity-5">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px)`,
-          backgroundSize: '20px 20px'
-        }} />
+      {/* Settings Sections */}
+      <div className="space-y-2 max-w-2xl">
+        {/* Display Settings */}
+        <SectionHeader title="Display" icon="[01]" />
+        
+        <ToggleSwitch
+          enabled={settings.animationsEnabled}
+          onToggle={() => updateSetting('animationsEnabled', !settings.animationsEnabled)}
+          label="ANIMATIONS"
+          description="Enable UI animations and transitions"
+        />
+        
+        <ToggleSwitch
+          enabled={settings.scanlineEffect}
+          onToggle={() => updateSetting('scanlineEffect', !settings.scanlineEffect)}
+          label="SCANLINE_EFFECT"
+          description="CRT monitor scanline overlay"
+        />
+
+        <SelectOption
+          value={settings.theme}
+          onChange={(value) => updateSetting('theme', value)}
+          label="THEME"
+          description="Visual color scheme"
+          options={[
+            { value: 'terminal', label: '> TERMINAL' },
+            { value: 'matrix', label: '> MATRIX' },
+            { value: 'amber', label: '> AMBER' },
+            { value: 'blue', label: '> BLUE_SCREEN' },
+          ]}
+        />
+
+        <SelectOption
+          value={settings.fontSize}
+          onChange={(value) => updateSetting('fontSize', value)}
+          label="FONT_SIZE"
+          description="Text display size"
+          options={[
+            { value: 'small', label: '> SMALL' },
+            { value: 'medium', label: '> MEDIUM' },
+            { value: 'large', label: '> LARGE' },
+          ]}
+        />
+
+        {/* Behavior Settings */}
+        <SectionHeader title="Behavior" icon="[02]" />
+        
+        <ToggleSwitch
+          enabled={settings.soundEnabled}
+          onToggle={() => updateSetting('soundEnabled', !settings.soundEnabled)}
+          label="SOUND_FX"
+          description="Enable keyboard and action sounds"
+        />
+
+        <ToggleSwitch
+          enabled={settings.autoSave}
+          onToggle={() => updateSetting('autoSave', !settings.autoSave)}
+          label="AUTO_SAVE"
+          description="Automatically save changes"
+        />
+
+        <ToggleSwitch
+          enabled={settings.confirmDelete}
+          onToggle={() => updateSetting('confirmDelete', !settings.confirmDelete)}
+          label="CONFIRM_DELETE"
+          description="Ask before deleting items"
+        />
+
+        <ToggleSwitch
+          enabled={settings.showCompleted}
+          onToggle={() => updateSetting('showCompleted', !settings.showCompleted)}
+          label="SHOW_COMPLETED"
+          description="Display completed tasks in list"
+        />
+
+        {/* Data Management */}
+        <SectionHeader title="Data" icon="[03]" />
+
+        <ActionButton
+          onClick={handleExportData}
+          label="EXPORT_DATA"
+          description="Download all data as JSON backup"
+          variant="success"
+        />
+
+        <ActionButton
+          onClick={handleReset}
+          label="RESET_SETTINGS"
+          description="Restore default configuration"
+          variant="default"
+        />
+
+        <ActionButton
+          onClick={handleClearData}
+          label="CLEAR_ALL_DATA"
+          description="Delete all contacts and tasks permanently"
+          variant="danger"
+        />
       </div>
 
-      <div className="relative max-w-2xl mx-auto px-6 py-8">
-        {/* Top Bar */}
-        <div className="flex justify-between items-center mb-6 font-mono text-xs text-gray-600 border-b border-gray-800 pb-4">
-          <span className="animate-pulse">● SETTINGS MODULE</span>
-          <span>{formatTime(time)}</span>
-          <span>v1.0.0</span>
-        </div>
-
-        {/* Back Button */}
+      {/* Save Button */}
+      <div className="flex justify-center">
         <button
-          onClick={onBack}
-          className="mb-6 px-4 py-2 border border-gray-700 font-mono text-sm text-gray-400 
-                     hover:text-white hover:border-white hover:bg-white/5
-                     transition-all duration-300 active:scale-95"
+          onClick={handleSave}
+          className={`px-8 py-3 border-2 font-mono text-lg tracking-widest
+                      transition-all duration-300 active:scale-95
+                      ${saved 
+                        ? 'border-green-500 text-green-500 bg-green-900/20' 
+                        : 'border-white text-white hover:bg-white hover:text-black'}`}
         >
-          {'<'} [BACK_TO_TASKS]
+          {saved ? '[ SAVED ✓ ]' : '[ SAVE_CONFIG ]'}
         </button>
+      </div>
 
-        {/* ASCII Header */}
-        <div className="mb-8">
-          <SettingsHeader />
-          <p className="text-center font-mono text-gray-600 text-sm tracking-widest mt-2">
-            ─── SYSTEM CONFIGURATION ───
-          </p>
+      {/* System Info */}
+      <div className="max-w-2xl p-4 border border-gray-800 font-mono text-xs text-gray-600">
+        <div className="flex justify-between mb-2">
+          <span>SYSTEM_INFO</span>
+          <span className="text-gray-700">────────────────</span>
         </div>
-
-        {/* Settings Sections */}
-        <div className="space-y-2">
-          {/* Display Settings */}
-          <SectionHeader title="Display" icon="[01]" />
-          
-          <ToggleSwitch
-            enabled={settings.animationsEnabled}
-            onToggle={() => updateSetting('animationsEnabled', !settings.animationsEnabled)}
-            label="ANIMATIONS"
-            description="Enable UI animations and transitions"
-          />
-          
-          <ToggleSwitch
-            enabled={settings.scanlineEffect}
-            onToggle={() => updateSetting('scanlineEffect', !settings.scanlineEffect)}
-            label="SCANLINE_EFFECT"
-            description="CRT monitor scanline overlay"
-          />
-
-          <SelectOption
-            value={settings.theme}
-            onChange={(value) => updateSetting('theme', value)}
-            label="THEME"
-            description="Visual color scheme"
-            options={[
-              { value: 'terminal', label: '> TERMINAL' },
-              { value: 'matrix', label: '> MATRIX' },
-              { value: 'amber', label: '> AMBER' },
-              { value: 'blue', label: '> BLUE_SCREEN' },
-            ]}
-          />
-
-          <SelectOption
-            value={settings.fontSize}
-            onChange={(value) => updateSetting('fontSize', value)}
-            label="FONT_SIZE"
-            description="Text display size"
-            options={[
-              { value: 'small', label: '> SMALL' },
-              { value: 'medium', label: '> MEDIUM' },
-              { value: 'large', label: '> LARGE' },
-            ]}
-          />
-
-          {/* Behavior Settings */}
-          <SectionHeader title="Behavior" icon="[02]" />
-          
-          <ToggleSwitch
-            enabled={settings.soundEnabled}
-            onToggle={() => updateSetting('soundEnabled', !settings.soundEnabled)}
-            label="SOUND_FX"
-            description="Enable keyboard and action sounds"
-          />
-
-          <ToggleSwitch
-            enabled={settings.autoSave}
-            onToggle={() => updateSetting('autoSave', !settings.autoSave)}
-            label="AUTO_SAVE"
-            description="Automatically save changes"
-          />
-
-          <ToggleSwitch
-            enabled={settings.confirmDelete}
-            onToggle={() => updateSetting('confirmDelete', !settings.confirmDelete)}
-            label="CONFIRM_DELETE"
-            description="Ask before deleting tasks"
-          />
-
-          <ToggleSwitch
-            enabled={settings.showCompleted}
-            onToggle={() => updateSetting('showCompleted', !settings.showCompleted)}
-            label="SHOW_COMPLETED"
-            description="Display completed tasks in list"
-          />
-
-          {/* Data Management */}
-          <SectionHeader title="Data" icon="[03]" />
-
-          <ActionButton
-            onClick={handleExportData}
-            label="EXPORT_DATA"
-            description="Download tasks and settings as JSON"
-            variant="success"
-          />
-
-          <ActionButton
-            onClick={handleReset}
-            label="RESET_SETTINGS"
-            description="Restore default configuration"
-            variant="default"
-          />
-
-          <ActionButton
-            onClick={handleClearData}
-            label="CLEAR_ALL_DATA"
-            description="Delete all tasks permanently"
-            variant="danger"
-          />
-        </div>
-
-        {/* Save Button */}
-        <div className="mt-8 flex justify-center">
-          <button
-            onClick={handleSave}
-            className={`px-8 py-3 border-2 font-mono text-lg tracking-widest
-                        transition-all duration-300 active:scale-95
-                        ${saved 
-                          ? 'border-green-500 text-green-500 bg-green-900/20' 
-                          : 'border-white text-white hover:bg-white hover:text-black'}`}
-          >
-            {saved ? '[ SAVED ✓ ]' : '[ SAVE_CONFIG ]'}
-          </button>
-        </div>
-
-        {/* System Info */}
-        <div className="mt-12 p-4 border border-gray-800 font-mono text-xs text-gray-600">
-          <div className="flex justify-between mb-2">
-            <span>SYSTEM_INFO</span>
-            <span className="text-gray-700">────────────────</span>
+        <div className="space-y-1">
+          <div className="flex justify-between">
+            <span>Contacts:</span>
+            <span className="text-cyan-500">{state.contacts.length}</span>
           </div>
-          <div className="space-y-1">
-            <div className="flex justify-between">
-              <span>Storage Used:</span>
-              <span className="text-white">{(JSON.stringify(localStorage).length / 1024).toFixed(2)} KB</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Tasks Count:</span>
-              <span className="text-white">{JSON.parse(localStorage.getItem('todos-ascii') || '[]').length}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Version:</span>
-              <span className="text-white">1.0.0</span>
-            </div>
+          <div className="flex justify-between">
+            <span>Tasks:</span>
+            <span className="text-yellow-500">{state.tasks.length}</span>
           </div>
-        </div>
-
-        {/* Bottom decoration */}
-        <div className="mt-12 text-center font-mono text-xs text-gray-800">
-          <pre>
-{`═══════════════════════════════════════════════════
-                    EOF
-═══════════════════════════════════════════════════`}
-          </pre>
+          <div className="flex justify-between">
+            <span>Version:</span>
+            <span className="text-white">1.0.0</span>
+          </div>
         </div>
       </div>
     </div>
