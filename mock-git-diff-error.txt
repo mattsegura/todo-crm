@@ -1,0 +1,38 @@
+$ git diff HEAD
+
+diff --git a/src/components/TeamInvites.js b/src/components/TeamInvites.js
+index 3a2b1c4..8f9d2e1 100644
+--- a/src/components/TeamInvites.js
++++ b/src/components/TeamInvites.js
+@@ -12,7 +12,7 @@ const TeamInvites = ({ teamId, onInviteSent }) => {
+   const [email, setEmail] = useState('');
+   const [loading, setLoading] = useState(false);
+-  const [error, setError] = useState(null);
++  const [error, setError] = useState(null)
+ 
+   const handleInvite = async () => {
+     if (!email) {
+@@ -24,8 +24,8 @@ const TeamInvites = ({ teamId, onInviteSent }) => {
+     try {
+       setLoading(true);
+-      const response = await sendInvite(teamId, email);
+-      onInviteSent(response.data);
++      const response = await sendInvite(teamId, email)
++      onInviteSent(response.data)
+       setEmail('');
+     } catch (err) {
+-      setError(err.message);
++      setError(err.message)
+     } finally {
+       setLoading(false);
+     }
+
+error: patch failed: src/components/TeamInvites.js:12
+error: src/components/TeamInvites.js: patch does not apply
+error: cannot apply binary patch to 'src/assets/team-icon.png' without full index line
+error: src/assets/team-icon.png: patch does not apply
+
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip".
+hint: To restore the original branch and stop patching, run "git am --abort".

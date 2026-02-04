@@ -1,0 +1,255 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #000;
+  color: #fff;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+  border-left: 1px solid #222;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border: 1px solid #444;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Glow effect */
+.shadow-glow {
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.3),
+              0 0 20px rgba(255, 255, 255, 0.1),
+              inset 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+/* Animations */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+@keyframes flicker {
+  0% { opacity: 0.97; }
+  5% { opacity: 0.9; }
+  10% { opacity: 0.97; }
+  15% { opacity: 0.92; }
+  20% { opacity: 0.97; }
+  50% { opacity: 0.95; }
+  80% { opacity: 0.97; }
+  90% { opacity: 0.94; }
+  100% { opacity: 0.97; }
+}
+
+@keyframes slideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes glitchOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: none;
+  }
+  20% {
+    opacity: 0.8;
+    transform: translateX(5px) skewX(5deg);
+    filter: blur(1px);
+  }
+  40% {
+    opacity: 0.6;
+    transform: translateX(-5px) skewX(-5deg);
+    filter: blur(2px);
+  }
+  60% {
+    opacity: 0.4;
+    transform: translateX(10px) skewX(10deg);
+    filter: blur(3px);
+  }
+  80% {
+    opacity: 0.2;
+    transform: translateX(-10px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(50px);
+    filter: blur(5px);
+  }
+}
+
+@keyframes scanline {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes crtFlicker {
+  0% { opacity: 0.03; }
+  50% { opacity: 0.02; }
+  100% { opacity: 0.03; }
+}
+
+@keyframes typewriter {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+.animate-flicker {
+  animation: flicker 4s infinite;
+}
+
+.animate-slideIn {
+  animation: slideIn 0.3s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-glitchOut {
+  animation: glitchOut 0.3s ease-out forwards;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2s ease-in-out infinite;
+}
+
+/* Scanlines overlay */
+.scanlines {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+}
+
+/* CRT flicker effect */
+.crt-flicker {
+  background: rgba(18, 16, 16, 0);
+  animation: crtFlicker 0.15s infinite;
+}
+
+/* Selection styling */
+::selection {
+  background: #fff;
+  color: #000;
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Hover glow for interactive elements */
+button:hover,
+input:focus {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* ASCII box drawing characters alignment */
+pre {
+  line-height: 1.2;
+}
+
+/* Smooth transitions for all interactive elements */
+button, input, a {
+  transition: all 0.2s ease;
+}
+
+/* Terminal cursor effect */
+@keyframes cursor {
+  0%, 100% { border-color: #fff; }
+  50% { border-color: transparent; }
+}
+
+input::placeholder {
+  transition: opacity 0.2s;
+}
+
+input:focus::placeholder {
+  opacity: 0.3;
+}
+
+/* Glitch text effect on hover */
+.glitch-hover:hover {
+  animation: glitch 0.3s ease;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+/* Matrix-style text shadow */
+.text-glow {
+  text-shadow: 0 0 5px currentColor,
+               0 0 10px currentColor,
+               0 0 20px currentColor;
+}
+
+/* Border animation */
+@keyframes borderPulse {
+  0%, 100% { border-color: #333; }
+  50% { border-color: #666; }
+}
+
+.border-pulse {
+  animation: borderPulse 2s ease-in-out infinite;
+}
+
+/* Noise texture overlay */
+.noise {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.02;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
