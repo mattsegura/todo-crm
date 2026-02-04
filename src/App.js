@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import Settings from './pages/Settings';
 
 const generateId = () => Math.random().toString(36).substr(2, 9);
 
@@ -179,6 +180,7 @@ function App() {
   });
   const [filter, setFilter] = useState('all');
   const [time, setTime] = useState(new Date());
+  const [currentPage, setCurrentPage] = useState('home');
 
   // Update time every second
   useEffect(() => {
@@ -231,6 +233,11 @@ function App() {
     return date.toLocaleTimeString('en-US', { hour12: false });
   };
 
+  // Render Settings page if on settings
+  if (currentPage === 'settings') {
+    return <Settings onBack={() => setCurrentPage('home')} />;
+  }
+
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
       {/* Scanline Effect */}
@@ -253,7 +260,12 @@ function App() {
         <div className="flex justify-between items-center mb-6 font-mono text-xs text-gray-600 border-b border-gray-800 pb-4">
           <span className="animate-pulse">● SYSTEM ACTIVE</span>
           <span>{formatTime(time)}</span>
-          <span>v1.0.0</span>
+          <button
+            onClick={() => setCurrentPage('settings')}
+            className="text-gray-600 hover:text-white transition-all duration-300 hover:shadow-glow px-2 py-1 border border-transparent hover:border-gray-700"
+          >
+            [CONFIG]
+          </button>
         </div>
 
         {/* ASCII Header */}
